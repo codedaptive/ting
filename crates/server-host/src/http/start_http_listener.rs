@@ -1,8 +1,8 @@
-use super::{accept_http_connections, BoundHttpPort, HttpListener, HttpSessions, HttpShared};
+use super::{start_http_listener_with_drain, BoundHttpPort, HttpListener};
 use crate::engine::Engine;
-use std::collections::HashMap;
+use ccsrv_daemon::Drain;
 use std::sync::atomic::AtomicBool;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
 pub fn start_http_listener(
     bound: BoundHttpPort,
@@ -10,22 +10,5 @@ pub fn start_http_listener(
     process_tools: Option<String>,
     stopping: Arc<AtomicBool>,
 ) -> HttpListener {
-    let BoundHttpPort { listener, port } = bound;
-    let connections = Arc::new(Mutex::new(HashMap::new()));
-    let (accepted, loop_stopping) = (connections.clone(), stopping.clone());
-    let shared = Arc::new(HttpShared {
-        engine,
-        process_tools,
-        sessions: HttpSessions::default(),
-        server_pid: std::process::id(),
-    });
-    HttpListener {
-        port,
-        connections,
-        shared: shared.clone(),
-        thread: Some(std::thread::spawn(move || {
-            accept_http_connections(listener, shared, accepted, loop_stopping)
-        })),
-        stopping,
-    }
+    start_http_listener_with_drain(bound, engine, process_tools, stopping, Drain::new())
 }

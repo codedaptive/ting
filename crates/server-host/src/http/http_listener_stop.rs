@@ -1,7 +1,5 @@
-//! `HttpListener::stop`.
-
 use super::HttpListener;
-use crate::daemon::lock_ignoring_poison;
+use ccsrv_ipc::lock_ignoring_poison;
 use std::net::{Ipv4Addr, Shutdown, SocketAddr, TcpStream};
 use std::sync::atomic::Ordering;
 use std::time::Duration;

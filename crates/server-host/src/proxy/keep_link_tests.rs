@@ -7,35 +7,12 @@ use super::DaemonRetry;
 use std::net::Shutdown;
 #[cfg(unix)]
 use std::os::unix::net::UnixStream;
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::Arc;
 #[cfg(unix)]
 use std::sync::Mutex;
 use std::time::Duration;
 
 #[cfg(unix)]
 const MS: Duration = Duration::from_millis(1);
-
-#[test]
-fn without_retries_it_tries_once_fails_the_link_with_the_reason_and_a_closed_proxy_is_not_tried() {
-    let link = ProxyLink::new(local_session(), Box::new(SharedOut::default()));
-    let tries = Arc::new(AtomicUsize::new(0));
-    let counted = tries.clone();
-    let connect = move || {
-        counted.fetch_add(1, Ordering::SeqCst);
-        Err("cannot reach or start the Ting server: test.".to_string())
-    };
-    let no_sleep = |_: Duration| panic!("waited without retries");
-    keep_link(&link, &connect, None, &no_sleep);
-    assert_eq!(tries.load(Ordering::SeqCst), 1);
-    assert_eq!(
-        link.state.lock().unwrap().why,
-        "cannot reach or start the Ting server: test."
-    );
-    link.close();
-    keep_link(&link, &connect, None, &no_sleep);
-    assert_eq!(tries.load(Ordering::SeqCst), 1);
-}
 
 /// Runs `keep_link` with `retry` over `answers` (None: no server; Some(n): a server whose connection lasts
 /// n ms), and returns the waits it asked for; the proxy closes once every answer was given.

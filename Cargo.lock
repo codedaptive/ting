@@ -195,6 +195,289 @@ dependencies = [
 ]
 
 [[package]]
+name = "ccsrv-daemon"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "205a798a9f00702d90ab8f5ecf31ea96e8dfbcc7b2fa0d44f484d3eaec234487"
+dependencies = [
+ "ccsrv-drain",
+ "ccsrv-hello",
+ "ccsrv-host",
+ "ccsrv-identity",
+ "ccsrv-install",
+ "ccsrv-server-lock",
+ "ccsrv-state",
+ "ccsrv-stop",
+ "ccsrv-supervise",
+]
+
+[[package]]
+name = "ccsrv-drain"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "db32e3c36e5288f15b3eaff8d2cd65257a2fdb765426526ebe592f1912e47c45"
+dependencies = [
+ "ccsrv-ready",
+]
+
+[[package]]
+name = "ccsrv-hello"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f9cfbf0239d7137dc08cef080c0ae805e8b691d31af8a7e8e60d2450e8b13f03"
+dependencies = [
+ "ccsrv-identity",
+ "ccsrv-local",
+ "serde_json",
+]
+
+[[package]]
+name = "ccsrv-host"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "59f3625a1a280b3bba118e5d17f1417d82a49f6d8bac9343a608292cf09006a0"
+dependencies = [
+ "ccsrv-drain",
+ "ccsrv-hello",
+ "ccsrv-identity",
+ "ccsrv-local",
+ "ccsrv-process",
+ "ccsrv-ready",
+ "ccsrv-server-lock",
+ "ccsrv-state",
+]
+
+[[package]]
+name = "ccsrv-http"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "995197ebf9e3bc85d9db6c2f91bd6b7a2dd8f2868503a8b7c51cae2931426a71"
+
+[[package]]
+name = "ccsrv-http-server"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7453c2e2effbcd258e3baf52d7ec28abf0f86d7bd3cdc4cfd6b05297ca39b029"
+dependencies = [
+ "ccsrv-drain",
+ "ccsrv-http",
+ "ccsrv-identity",
+ "ccsrv-ready",
+ "ccsrv-sessions",
+ "serde_json",
+]
+
+[[package]]
+name = "ccsrv-identity"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e37175a9ea7ebeaeaae75c86023e4326566e6b979830d1184e4c47b1853c2643"
+
+[[package]]
+name = "ccsrv-install"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b52ffe74efe440965d4be225cbfd911a0d88da5dd5f1377056a46d985fadb13c"
+dependencies = [
+ "ccsrv-identity",
+ "libc",
+]
+
+[[package]]
+name = "ccsrv-ipc"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6f3119a1c64dfd75f52fa848078d1547a75122dcb976ad75712fd70c3b623c7f"
+dependencies = [
+ "ccsrv-local",
+ "ccsrv-pipes",
+ "ccsrv-ready",
+]
+
+[[package]]
+name = "ccsrv-link"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0a548bb6226bcc6dcae515e36301dd141631ed11da663bd2043af87732740c67"
+dependencies = [
+ "ccsrv-identity",
+ "ccsrv-local",
+ "ccsrv-sessions",
+ "serde_json",
+]
+
+[[package]]
+name = "ccsrv-local"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b7fa43a383ecba9dedf871af2463590994b8ecc7c0fef03d26c93b6683fa6b60"
+dependencies = [
+ "ccsrv-pipes",
+]
+
+[[package]]
+name = "ccsrv-lock"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c078549146c54252839c8b2bb55ad95e0a442259347a08b076f606f32468c93e"
+dependencies = [
+ "ccsrv-lockfile",
+ "ccsrv-owner-only",
+]
+
+[[package]]
+name = "ccsrv-lockfile"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "23afbdfedac5b8c0e327259874ff7daf4d6ff178122149832cb3625b38a01628"
+dependencies = [
+ "ccsrv-owner-only",
+ "ccsrv-process",
+]
+
+[[package]]
+name = "ccsrv-mcp"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c4aebea79c442106322b74a5a5eb8741c9f3ee3cf3da51118de6eca8c43313db"
+dependencies = [
+ "ccsrv-http",
+ "ccsrv-http-server",
+ "ccsrv-sessions",
+]
+
+[[package]]
+name = "ccsrv-owner-only"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "401d4fa5b3d8c7a3af6705cb2e60b315ec224aaf74394a549cca5610d70ec308"
+dependencies = [
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ccsrv-parent"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c60162fbf0967a61392690526b434d5607d1fec7cfe938e56230267a56bc89f7"
+dependencies = [
+ "ccsrv-process",
+]
+
+[[package]]
+name = "ccsrv-pipes"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "79a0d6b5ee20ba1f1e930ac7974d275e9b4644ad31d62172dbae8d11dc4bcf95"
+dependencies = [
+ "ccsrv-owner-only",
+ "ccsrv-ready",
+ "sha2 0.10.9",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ccsrv-process"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f933196006b23955ee755f1200c5e69d965632e33fb4e4dd614193e7474a825c"
+dependencies = [
+ "libc",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ccsrv-reach"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7d57075c13f446fea4c63228309b47e13ed678db2de609d677e7c17f1f4fb55e"
+dependencies = [
+ "ccsrv-hello",
+ "ccsrv-identity",
+ "ccsrv-local",
+ "ccsrv-process",
+ "ccsrv-server-lock",
+ "ccsrv-state",
+ "libc",
+]
+
+[[package]]
+name = "ccsrv-ready"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e07839694e499004e248ac817c09e3cbc7f5259cc79e1e9ea03fa89c2d415a62"
+dependencies = [
+ "libc",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ccsrv-relay"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "81bdd5740b05d36e9a00ecc8c073e3c3859eb4a629cb990496f6e1fd9b2f7691"
+dependencies = [
+ "ccsrv-link",
+ "ccsrv-parent",
+ "ccsrv-reach",
+]
+
+[[package]]
+name = "ccsrv-server-lock"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "65e40f6e50f52b107922e757fcbd7f70b95f18465d42f52d54e55ebb32761ef7"
+dependencies = [
+ "ccsrv-lockfile",
+ "ccsrv-process",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ccsrv-sessions"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ae102c374acd8d08cfb3b7cf95ac2867039094d57e96193e021b86df38b02744"
+dependencies = [
+ "ccsrv-ready",
+ "getrandom 0.4.3",
+]
+
+[[package]]
+name = "ccsrv-state"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8a5012ec7bb11eaaaf0729bbe3db774a4e6cc74ee8319d3319a1253633512dd0"
+dependencies = [
+ "ccsrv-identity",
+ "ccsrv-owner-only",
+ "ccsrv-pipes",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "ccsrv-stop"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c779599bca3e2092333379c87f657b43a730d064b00d1538ee00ba664259400c"
+dependencies = [
+ "ccsrv-hello",
+ "libc",
+]
+
+[[package]]
+name = "ccsrv-supervise"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "995699e9b8f46062f5e41f8f6595cbe7ff5708071ba32266471b4791f0cea9db"
+dependencies = [
+ "ccsrv-identity",
+ "libc",
+]
+
+[[package]]
 name = "ccting"
 version = "1.2.0"
 dependencies = [
@@ -1133,12 +1416,11 @@ dependencies = [
 name = "host-lock"
 version = "1.2.0"
 dependencies = [
- "libc",
+ "ccsrv-lock",
  "serde",
  "serde_json",
  "shared",
  "store",
- "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2031,6 +2313,10 @@ version = "1.2.0"
 dependencies = [
  "builder",
  "builder-process",
+ "ccsrv-daemon",
+ "ccsrv-ipc",
+ "ccsrv-mcp",
+ "ccsrv-relay",
  "ccvcslib",
  "host-lock",
  "index",
@@ -2040,14 +2326,12 @@ dependencies = [
  "serde",
  "serde_json",
  "server-core",
- "sha2 0.10.9",
  "shared",
  "source-files",
  "store",
  "tool-support",
  "watch-sync",
  "watcher",
- "windows-sys 0.61.2",
 ]
 
 [[package]]

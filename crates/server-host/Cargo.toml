@@ -7,6 +7,10 @@ publish.workspace = true
 [dependencies]
 builder = { path = "../builder" }
 builder-process = { path = "../builder-process" }
+ccsrv-daemon.workspace = true
+ccsrv-ipc.workspace = true
+ccsrv-mcp.workspace = true
+ccsrv-relay.workspace = true
 ccvcslib.workspace = true
 host-lock = { path = "../host-lock" }
 index = { path = "../index" }
@@ -15,7 +19,6 @@ resolve-base = { path = "../resolve-base" }
 serde.workspace = true
 serde_json.workspace = true
 server-core = { path = "../server-core" }
-sha2.workspace = true
 shared = { path = "../shared" }
 store = { path = "../store" }
 tool-support = { path = "../tool-support" }
@@ -24,12 +27,6 @@ watcher = { path = "../watcher" }
 
 [target.'cfg(unix)'.dependencies]
 libc.workspace = true
-
-[target.'cfg(windows)'.dependencies]
-# windows-sys compiles CreateFileW, CreateNamedPipeW and CreateEventW only with Win32_Security, since each takes
-# a SECURITY_ATTRIBUTES pointer; Win32_Security_Authorization reads a pipe's security back in
-# local_ipc/windows/create_pipe_instance_tests (GetSecurityInfo). The owner-only descriptor itself is host-lock's.
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Networking_WinSock", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Pipes", "Win32_System_Threading"] }
 
 [dev-dependencies]
 host-lock = { path = "../host-lock", features = ["test-support"] }

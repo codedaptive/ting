@@ -45,7 +45,11 @@ pub fn spawn_detached_server(paths: &ServerPaths) -> std::io::Result<()> {
     }
     #[cfg(windows)]
     command.creation_flags(DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW);
-    let mut child = command.spawn()?;
+    let mut child = {
+        #[cfg(windows)]
+        let _restore = super::detach_capture_handles::detach_capture_handles()?;
+        command.spawn()?
+    };
     std::thread::spawn(move || {
         let _ = child.wait();
     });
