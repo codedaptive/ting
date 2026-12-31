@@ -3,7 +3,7 @@
 Thank you for your interest in Ting. This document says how to report a problem, where a fix belongs, and how
 the code is built, tested and written.
 
-The short version: **issues are welcome now.** Ting is released, version 1.0.0, under the MIT License
+The short version: **issues are welcome now.** Ting is released, version 1.2.0, under the MIT License
 ([`LICENSE`](LICENSE)). Open an issue before you write code for a pull request.
 
 ---
@@ -50,8 +50,6 @@ cargo test --locked -p <crate>                          # one crate's tests, for
 cargo check --workspace --all-targets
 cargo fmt
 ```
-
-A fresh clone of `main` at `8527ec1b` built this way in 6 min 53 s on an Apple Silicon Mac.
 
 The maintainers use these `make` targets, which also need `make` and `python3`:
 
