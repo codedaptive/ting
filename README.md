@@ -1,4 +1,4 @@
-<img src="docs/assets/ting-hero.png" alt="Code Chi Ting. Find the callers." width="100%">
+<img src="docs/assets/ting-hero.png" alt="Code Chi Ting. Trace calls. See the impact." width="100%">
 
 <div align="center">
 
