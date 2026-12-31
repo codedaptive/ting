@@ -355,7 +355,7 @@ jobs:
       matrix:
         include:
           - arch: x64
-            runner: windows-latest
+            runner: blacksmith-16vcpu-windows-2025
           - arch: arm64
             runner: windows-11-arm
     steps:
@@ -500,7 +500,7 @@ jobs:
       - sign-windows
       - verify-archives
     # ubuntu-24.04: the minisign package is in the universe repository from Ubuntu 23.10 on.
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     # The minisign key and the tap token live in the `release` environment, limited to v* tags.
     environment: release
     # The only job with write permission: it creates the release.
